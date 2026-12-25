@@ -24,5 +24,10 @@ pipeline {
                 sh 'npm test'
             }
         }
+        stage('Docker Build') {
+    steps {
+        sh 'docker build -t devops-capstone-app:latest .'
+    }
+}
     }
 }
