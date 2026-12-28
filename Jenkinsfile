@@ -52,10 +52,54 @@ pipeline {
             steps {
                 sshagent(['app-server-ssh']) {
                     sh '''
-                        ssh -o BatchMode=yes ubuntu@172.31.38.82 "hostname"
+                        ssh -o BatchMode=yes ubuntu@172.31.38.82 \
+                "sudo docker pull allzonenaren/devops-capstone-app:${BUILD_NUMBER} && \
+                 sudo docker rm -f devops-capstone-container || true"
                     '''
                 }
             }
         }
+       stage('Deploy to App Server') {
+    steps {
+        sshagent(['app-server-ssh']) {
+            sh '''
+                IMAGE="allzonenaren/devops-capstone-app:${BUILD_NUMBER}"
+
+                ssh -o BatchMode=yes ubuntu@172.31.38.82 \
+                    bash -se -- "$IMAGE" <<'REMOTE'
+set -e
+
+IMAGE="$1"
+
+echo "Pulling Docker image..."
+sudo docker pull "$IMAGE"
+
+echo "Removing previous container..."
+sudo docker rm -f devops-capstone-container 2>/dev/null || true
+
+echo "Starting new container..."
+sudo docker run -d \
+    --name devops-capstone-container \
+    --restart unless-stopped \
+    -p 3000:8081 \
+    "$IMAGE"
+
+echo "Checking application..."
+for i in 1 2 3 4 5; do
+    if curl -fsS http://localhost:3000/ >/dev/null; then
+        echo "Deployment successful!"
+        exit 0
+    fi
+    sleep 2
+done
+
+echo "Application health check failed!"
+sudo docker logs --tail 30 devops-capstone-container
+exit 1
+REMOTE
+            '''
+        }
+    }
+} 
     }
 }
