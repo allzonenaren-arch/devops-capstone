@@ -29,7 +29,7 @@ pipeline {
         sh 'docker build -t devops-capstone-app:latest .'
     }
 }
-        stage('Docker Hub Push') {
+ stage('Docker Hub Push') {
     steps {
         withCredentials([usernamePassword(
             credentialsId: 'dockerhub-credentials',
@@ -44,6 +44,7 @@ pipeline {
             '''
         }
     }
+}
 }
     }
 }
