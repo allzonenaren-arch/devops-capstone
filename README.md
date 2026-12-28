@@ -26,5 +26,5 @@ docker compose up -d
 Prometheus: port 9090, Grafana: port 3001
 
 ## Backup
-`scripts/backup.sh` runs daily through cron: it backs up container
+`Scripts/backup.sh` runs daily through cron: it backs up container
 logs, clears the live log and deletes backups older than 7 days.
