@@ -29,5 +29,21 @@ pipeline {
         sh 'docker build -t devops-capstone-app:latest .'
     }
 }
+        stage('Docker Hub Push') {
+    steps {
+        withCredentials([usernamePassword(
+            credentialsId: 'dockerhub-credentials',
+            usernameVariable: 'DOCKER_USER',
+            passwordVariable: 'DOCKER_TOKEN'
+        )]) {
+            sh '''
+                echo "$DOCKER_TOKEN" | docker login -u "$DOCKER_USER" --password-stdin
+                docker tag devops-capstone-app:latest "$DOCKER_USER/devops-capstone-app:${BUILD_NUMBER}"
+                docker push "$DOCKER_USER/devops-capstone-app:${BUILD_NUMBER}"
+                docker logout
+            '''
+        }
+    }
+}
     }
 }
