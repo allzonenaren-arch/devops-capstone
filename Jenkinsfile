@@ -46,6 +46,15 @@ pipeline {
                     '''
                 }
             }
+            stage('Test App Server SSH') {
+    steps {
+        sshagent(['app-server-ssh']) {
+            sh '''
+                ssh -o BatchMode=yes ubuntu@172.31.38.82 "hostname"
+            '''
+        }
+    }
+}
         }
     }
 }
